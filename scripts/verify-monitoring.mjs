@@ -36,7 +36,7 @@ async function query(expression) {
 try {
   let password = process.env.GRAFANA_PASSWORD
   if (!password) {
-    const envFile = await readFile('.env', 'utf8')
+    const envFile = await readFile(process.env.MONITORING_ENV_FILE || '.env', 'utf8')
     password = envFile.split(/\r?\n/).find(line => line.startsWith('GRAFANA_PASSWORD='))?.slice('GRAFANA_PASSWORD='.length)
   }
   if (!password) throw new Error('Set GRAFANA_PASSWORD before verifying monitoring')

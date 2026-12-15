@@ -36,7 +36,8 @@ public sealed class AuthController(AppDbContext db, PasswordHasher hasher, JwtTo
     public async Task<ActionResult<LoginResponse>> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var user = await db.Users.SingleOrDefaultAsync(x => x.Email == request.Email.Trim().ToLowerInvariant() && x.IsActive, cancellationToken);
-        if (user is null || !hasher.Verify(request.Password, user.PasswordHash)) return Unauthorized();
+        var passwordValid = hasher.Verify(request.Password, user?.PasswordHash);
+        if (user is null || !passwordValid) return Unauthorized();
         var (token, expires) = tokens.Create(user);
         return Ok(new LoginResponse(token, expires, user.DisplayName, user.Role.ToString()));
     }

@@ -20,7 +20,10 @@ public sealed class JwtTokenService(IConfiguration configuration)
             new Claim(ClaimTypes.Name, user.DisplayName),
             new Claim(ClaimTypes.Role, user.Role.ToString())
         };
-        var token = new JwtSecurityToken(claims: claims, expires: expires, signingCredentials: credentials);
+        var token = new JwtSecurityToken(
+            issuer: configuration["Jwt:Issuer"] ?? "dateandtime-api",
+            audience: configuration["Jwt:Audience"] ?? "dateandtime-web",
+            claims: claims, expires: expires, signingCredentials: credentials);
         return (new JwtSecurityTokenHandler().WriteToken(token), expires);
     }
 }

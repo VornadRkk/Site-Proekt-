@@ -1,128 +1,62 @@
-# Date and Time — frontend
+# Date and Time
 
-Sprint requirements, acceptance criteria, data dictionary and API contracts are documented in [docs/requirements-and-acceptance.md](docs/requirements-and-acceptance.md), [docs/data-dictionary.md](docs/data-dictionary.md) and [docs/api-contracts.md](docs/api-contracts.md).
+Сайт организации праздников: React + TypeScript, ASP.NET Core 8, EF Core и MySQL. Каталог услуг, портфолио, заявки, личный кабинет Client и административный интерфейс Admin.
 
-MVP сайта творческой команды **Date and Time**, которая создаёт праздники, театрализованные программы и другие проекты. Frontend создан на React, TypeScript и Vite; Backend — на ASP.NET Core Web API и EF Core с MySQL.
+## Запуск на компьютере
 
-## Что уже есть
+Установите Docker Desktop с Linux containers и дважды щёлкните **Start-Local.cmd**. Первый запуск скачивает и собирает образы; Node.js, .NET SDK, MySQL и удалённый сервер отдельно не нужны. Запуск создаёт независимую локальную БД, применяет миграции и seed.
 
-- адаптивные страницы «Главная», «Услуги», «Портфолио» и «Оставить заявку»;
-- загрузка услуг через Backend API с состояниями загрузки и ошибки;
-- демо-режим для разработки без запущенного Backend;
-- отправка заявки через API и клиентская валидация;
-- единый API-клиент и TypeScript-типы для согласования контракта.
+| Сервис | Адрес |
+|---|---|
+| Сайт | http://localhost:8080 |
+| Кабинет | http://localhost:8080/account |
+| Администратор | http://localhost:8080/admin |
+| API / Swagger | http://localhost:5080/swagger |
+| Health-check с проверкой БД | http://localhost:5080/health |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:33000 |
 
-## Запуск
+Уникальные пароли создаются автоматически в output/local/.env, исключённом из Git и Docker build context. Не показывайте файл преподавателю. ADMIN_EMAIL и ADMIN_PASSWORD — первый администратор; Grafana: логин admin, пароль GRAFANA_PASSWORD. Смена значения в env не сбрасывает пароль существующей учётной записи.
 
-Нужен Node.js 22.12+ или 24.
+**Stop-Local.cmd** останавливает стенд и сохраняет данные. После первой успешной сборки **Start-Local-Offline.cmd** запускает имеющиеся образы без скачивания и сборки. Все сервисы опубликованы только на loopback. Подробности и диагностика: [локальный запуск](docs/local-run.md).
 
-```bash
-npm install
-copy .env.example .env
-npm run dev
-```
+## Безопасность и демонстрация
 
-## Подключение Backend
+- [Сверка с требованиями спринта 2 и кратким планом](docs/security-review.md).
+- [Готовый сценарий показа преподавателю](docs/security-demo.md).
+- [Публикация aimedfarm.ru и проверка HTTPS](docs/domain-deployment.md).
 
-В `.env` укажите адрес ASP.NET Core API и отключите демо-режим:
+Регистрация всегда создаёт Client. Административные API требуют Admin JWT. Свои заявки фильтруются по UserId проверенной сессии. Пароли хэшируются PBKDF2 с солью; вход и регистрация ограничены по IP. Production API требует HTTPS; локальная разработка использует HTTP на loopback. Разрешение публичного HTTP-входа из прежней конфигурации удалено.
 
-```env
-VITE_API_URL=http://localhost:5080
-VITE_USE_MOCKS=false
-```
+Для демонстрации выполните из корня проекта в PowerShell:
 
-Frontend ожидает:
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-Security.ps1
+~~~
 
-- `GET /api/services` — массив объектов `{ id, name, shortDescription, priceFrom, category? }` или `{ items: [...] }`;
-- `POST /api/applications` — создание заявки с полями `clientName`, `phone`, `email`, `eventType`, `eventDate`, `guestCount`, `comment`.
+Перед запуском выдержите минуту без входов и регистрации. Скрипт создаёт тестовые аккаунты/заявку и проверяет заголовки, 401/403/429, запрет повышения роли, уникальность email, поддельный JWT и изоляцию заявок. Отчёт без секретов: output/security/local-verification.json.
 
-Категории: `celebration`, `theatre`, `birthday`, `wedding`, `corporate`, `other`. Успешным считается ответ со статусом `2xx`. CORS на Backend должен разрешать адрес Vite, обычно `http://localhost:5173`.
+## Проверки и разработка
 
-Пример услуги:
+Вне Docker нужны Node.js 22.12+ или 24, .NET 8 SDK и локальный MySQL. npm run dev по умолчанию использует демонстрационные услуги; это не полный стенд с БД. Для настоящего API задайте VITE_USE_MOCKS=false и VITE_API_URL=http://localhost:5080. Параметры backend передавайте через ConnectionStrings__MySql, Jwt__Key (минимум 32 UTF-8 байта), Admin__Password (12–128 символов) и ASPNETCORE_ENVIRONMENT=Development. Встроенных JWT-ключа и пароля Admin больше нет.
 
-```json
-{
-  "id": 1,
-  "name": "Театрализованная программа",
-  "shortDescription": "Авторский сценарий и живое представление для вашей площадки.",
-  "priceFrom": 60000,
-  "category": "theatre"
-}
-```
-
-Пример заявки:
-
-```json
-{
-  "clientName": "Анна",
-  "phone": "+7 999 123-45-67",
-  "email": "anna@example.com",
-  "eventType": "theatre",
-  "eventDate": "2026-12-20",
-  "guestCount": 50,
-  "comment": "Хотим интерактивную постановку для семейного праздника"
-}
-```
-
-## Команды
-
-```bash
-npm run dev
-npm run build
-npm run preview
+~~~sh
+npm ci
 npm run lint
-```
+npm run build
+dotnet test DateAndTime.sln -c Release
+npx playwright install chromium
+npm run test:e2e -- --workers=1
+~~~
 
-## Backend
+E2E требует работающего стенда. Для monitoring verifier через Start-Local задайте MONITORING_ENV_FILE=output/local/.env и GRAFANA_URL=http://localhost:33000; затем npm run test:monitoring. В стандартном CI Compose используются .env и порт 3000.
 
-API находится в `backend/DateAndTime.Api` и рассчитан на .NET 8 и MySQL 8.4. Реализованы:
+Нагрузочный сценарий: tests/load/public-api.js; k6 использует BASE_URL для API. Пороги: p95 < 1000 мс, ошибки < 1%. Сценарий создаёт заявки и предназначен для отдельной тестовой базы.
 
-- `GET /api/services` — активные услуги из MySQL;
-- `POST /api/applications` — создание заявки с валидацией;
-- миграция со схемой и начальными услугами;
-- CORS для локального Frontend;
-- ограничение отправки заявок до 10 запросов в минуту на IP;
-- Swagger в Development и health-check `GET /health`.
+## CI/CD
 
-Запуск API и MySQL через Docker:
+Quality workflow включает xUnit, Playwright, k6, метрики, CodeQL, npm/NuGet audit, Gitleaks, Trivy и OWASP ZAP baseline. Deployment вызывает quality и ожидает успешного завершения всех его заданий. Отчёты сохраняются в GitHub Actions. Предупреждения ZAP и findings CodeQL оцениваются отдельно; успешный запуск инструмента не доказывает отсутствия уязвимостей.
 
-```bash
-docker compose up --build
-```
+VPS: [deploy/README.md](deploy/README.md). Публичная доступность домена требует DNS и действующего сертификата. Локальный запуск не означает, что домен уже опубликован.
 
-API будет доступен на `http://localhost:5080`, Swagger — на `http://localhost:5080/swagger`, MySQL — на `localhost:3306`.
-
-Для запуска без Docker нужны .NET 8 SDK и локальный MySQL 8.4:
-
-```bash
-dotnet tool restore
-dotnet ef database update --project backend/DateAndTime.Api
-dotnet run --project backend/DateAndTime.Api
-```
-
-Настройки подключения для разработки находятся в `backend/DateAndTime.Api/appsettings.json`. Для общего или production-сервера строку подключения следует передавать через переменную `ConnectionStrings__MySql` или хранилище секретов.
-
-Проверки Backend:
-
-```bash
-dotnet build DateAndTime.sln --configuration Release
-dotnet test DateAndTime.sln --configuration Release
-```
-
-Реализованы Client/Admin JWT, регистрация и личный кабинет с собственными заявками, защищённые административные CRUD endpoint. На текущем HTTP-сервере вход включён явно: `VITE_ALLOW_HTTP_AUTH=true` и `Authentication:AllowHttp=true` в production-конфигурации. Без HTTPS пароли и токены передаются без шифрования.
-
-## Развёртывание на сервере
-
-Рабочий сайт: http://194.226.125.251. Production использует реальный API и MySQL; локальный `npm run dev` сохраняет демо-режим.
-
-После push в `main` GitHub Actions собирает и проверяет проект, загружает релиз на сервер и переключает сайт на новую версию. При неуспешной проверке API возвращается предыдущая версия кода.
-
-Настройка nginx, MySQL, systemd и автоматического обновления из ветки `main` описана в [deploy/README.md](deploy/README.md).
-
-## Спринт 2
-
-Регистрация и кабинет доступны по `/account`; `/admin` проверяет серверную сессию и роль. Актуальный запуск полного стенда, новые API и честный статус критериев: [docs/sprint-2-status.md](docs/sprint-2-status.md). Этот раздел заменяет прежнее указание о том, что JWT/админку ещё предстоит добавить. Для Compose обязательно задайте JWT_KEY, ADMIN_PASSWORD и GRAFANA_PASSWORD в `.env`.
-
-## Вход администратора
-
-Для работы с админкой сервера из Windows запустите `Open-Admin.cmd`. Инструкция и описание проверок: [docs/admin-access.md](docs/admin-access.md). Пароли не находятся в репозитории; локальные отчёты и доступы в `output/` исключены из Git.
+По явному исключению спринта 2 база остаётся MySQL; применяются MySQL exporter и роли Client/Admin. Отдельная роль Manager и управление пользователями из общего плана не входят в реализованный объём. Словарь данных: [data-dictionary.md](docs/data-dictionary.md), API: [api-contracts.md](docs/api-contracts.md), критерии: [requirements-and-acceptance.md](docs/requirements-and-acceptance.md).

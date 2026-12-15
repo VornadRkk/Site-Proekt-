@@ -1,0 +1,20 @@
+# Used by Start-Local.cmd with a private output/local/.env file.
+# This override runs a separate local database; it never connects to the VPS.
+services:
+  mysql:
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_LOCAL_PASSWORD:?Start with Start-Local.cmd}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_LOCAL_ROOT_PASSWORD:?Start with Start-Local.cmd}
+  api:
+    environment:
+      ConnectionStrings__MySql: Server=mysql;Port=3306;Database=dateandtime;User=dateandtime;Password=${MYSQL_LOCAL_PASSWORD:?Start with Start-Local.cmd}
+      Admin__Email: ${ADMIN_EMAIL:-admin@dateandtime.local}
+  mysql-exporter:
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${MYSQL_LOCAL_ROOT_PASSWORD:?Start with Start-Local.cmd}
+  grafana:
+    ports: !override ["127.0.0.1:33000:3000"]
+    volumes:
+      - grafana_local_data:/var/lib/grafana
+volumes:
+  grafana_local_data:

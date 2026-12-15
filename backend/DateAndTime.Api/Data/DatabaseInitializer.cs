@@ -25,7 +25,8 @@ public static class DatabaseInitializer
         {
             var email = configuration["Admin:Email"] ?? "admin@dateandtime.local";
             var password = configuration["Admin:Password"];
-            if (string.IsNullOrWhiteSpace(password)) throw new InvalidOperationException("Admin:Password must be configured before the first API start.");
+            if (string.IsNullOrWhiteSpace(password) || password.Length is < 12 or > 128)
+                throw new InvalidOperationException("Admin:Password must contain between 12 and 128 characters before the first API start.");
             db.Users.Add(new User { Id = Guid.NewGuid(), Email = email.Trim().ToLowerInvariant(), DisplayName = "Администратор", PasswordHash = hasher.Hash(password), Role = UserRole.Admin, CreatedAtUtc = DateTime.UtcNow });
             await db.SaveChangesAsync();
         }

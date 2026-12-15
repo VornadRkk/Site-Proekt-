@@ -15,6 +15,12 @@ export async function apiRequest<T>(path: string, options?: RequestInit): Promis
     const headers = new Headers(options?.headers)
     const token = sessionStorage.getItem('dateandtime.session')
     if (token) headers.set('Authorization', `Bearer ${token}`)
+    const target = new URL(`${API_URL}${path}`, window.location.href)
+    const loopback = (hostname: string) => ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    if ((headers.has('Authorization') || path.startsWith('/api/auth/')) && target.protocol !== 'https:' &&
+        !(loopback(target.hostname) && loopback(window.location.hostname))) {
+      throw new ApiError('Для входа и передачи данных аккаунта требуется HTTPS.')
+    }
     if (!headers.has('Accept')) headers.set('Accept', 'application/json')
     if (options?.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
     const response = await fetch(`${API_URL}${path}`, { ...options, headers, signal: controller.signal })

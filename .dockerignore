@@ -8,3 +8,7 @@ dist
 *.user
 *.log
 .env
+.env.*
+!.env.example
+output
+tmp

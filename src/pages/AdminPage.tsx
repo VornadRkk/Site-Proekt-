@@ -1,6 +1,7 @@
 import PrivacyConsent from '../components/PrivacyConsent'
 import { useNavigate } from 'react-router-dom'
 import { authAllowed, session, tokenKey } from '../api/auth'
+import { apiRequest } from '../api/client'
 import { FormEvent, useEffect, useState } from 'react'
 
 type Service = { id: string; name: string; shortDescription: string; priceFrom: number; category: string; isActive: boolean; displayOrder: number }
@@ -9,9 +10,7 @@ type Application = { id: string; clientName: string; phone: string; email: strin
 
 
 async function request<T>(path: string, token: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5080' : '')}${path}`, { ...init, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...init?.headers } })
-  if (!response.ok) throw new Error(response.status === 401 ? 'Сессия истекла или недостаточно прав.' : `Ошибка API (${response.status})`)
-  return response.status === 204 ? undefined as T : response.json() as Promise<T>
+  return apiRequest<T>(path, { ...init, headers: { Authorization: `Bearer ${token}`, ...init?.headers } })
 }
 
 export default function AdminPage() {
@@ -44,9 +43,7 @@ export default function AdminPage() {
   const login = async (event: FormEvent) => {
     event.preventDefault()
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5080' : '')}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) })
-      if (!response.ok) throw new Error('Неверный email или пароль.')
-      const result = await response.json() as { accessToken: string }
+      const result = await apiRequest<{ accessToken: string }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
       sessionStorage.setItem(tokenKey, result.accessToken); setToken(result.accessToken); setPassword(''); setMessage('')
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Не удалось войти.') }
   }

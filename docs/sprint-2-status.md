@@ -1,3 +1,5 @@
+> Архив предыдущей проверки. Актуальная сверка от 15 декабря 2026 года: [security-review.md](security-review.md); запуск: [local-run.md](local-run.md); показ: [security-demo.md](security-demo.md). Упоминания разрешённой HTTP-авторизации ниже устарели.
+
 # Спринт 2: реализация и проверка
 
 Требования взяты из Sprint_2_Date_and_Time.docx. MySQL сохранён; PostgreSQL и Figma исключены согласно документу.

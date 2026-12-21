@@ -19,5 +19,5 @@ for ($attempt = 0; $attempt -lt 120; $attempt++) {
     Start-Sleep -Seconds 1
 }
 if (-not $ready) { throw 'The tunnel did not open. Check the SSH password window.' }
-Start-Process 'http://localhost:8081/admin'
-Write-Host 'Admin opened at http://localhost:8081/admin. Closing the PuTTY window disconnects access.'
+Start-Process 'http://localhost:8081/account'
+Write-Host 'Account opened at http://localhost:8081/account. Closing the PuTTY window disconnects access.'

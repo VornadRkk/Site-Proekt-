@@ -142,8 +142,8 @@ app.Use(async (context, next) => {
     await next();
     var status = context.Response.StatusCode;
     var authEvent = context.Request.Path.StartsWithSegments("/api/auth") && HttpMethods.IsPost(context.Request.Method);
-    var adminWrite = context.User.IsInRole("Admin") && !HttpMethods.IsGet(context.Request.Method) && context.Request.Path.StartsWithSegments("/api");
-    if (authEvent || adminWrite || status is 401 or 403 or 429)
+    var staffWrite = (context.User.IsInRole("Admin") || context.User.IsInRole("Manager")) && !HttpMethods.IsGet(context.Request.Method) && context.Request.Path.StartsWithSegments("/api");
+    if (authEvent || staffWrite || status is 401 or 403 or 429)
         app.Logger.LogInformation("SecurityEvent Method={Method} Path={Path} Status={Status} UserId={UserId} TraceId={TraceId}",
             context.Request.Method, context.Request.Path.Value, status,
             context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous", context.TraceIdentifier);

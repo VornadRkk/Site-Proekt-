@@ -10,13 +10,13 @@
 |---|---|
 | Сайт | http://localhost:8080 |
 | Регистрация и кабинет клиента | http://localhost:8080/account |
-| Вход администратора | http://localhost:8080/admin |
+| Единый вход (три роли) | http://localhost:8080/account |
 | Проверка API и базы | http://localhost:5080/health |
 | Swagger локального API | http://localhost:5080/swagger |
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:33000 |
 
-Скрипт создаёт случайные уникальные пароли и JWT-ключ в **output/local/.env**. Этот файл исключён из Git. Вход администратора: значение `ADMIN_EMAIL` (по умолчанию `admin@dateandtime.local`) и `ADMIN_PASSWORD` из этого файла. Вход Grafana: `admin` и `GRAFANA_PASSWORD`. Не показывайте пароли, JWT-ключ или весь файл `.env` на демонстрации. Сохраните этот файл вместе с локальными данными; повторный запуск сохраняет уже заданные значения.
+Скрипт создаёт случайные уникальные пароли и JWT-ключ в **output/local/.env**. Этот файл исключён из Git. Вход через `/account`: пары `DEMO_CLIENT_EMAIL` / `DEMO_CLIENT_PASSWORD`, `DEMO_MANAGER_EMAIL` / `DEMO_MANAGER_PASSWORD`, `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD`. При первом запуске новой демо-базы создаются эти три аккаунта. Вход Grafana: `admin` и `GRAFANA_PASSWORD`. Не показывайте пароли, JWT-ключ или весь файл `.env` на демонстрации. Сохраните этот файл вместе с локальными данными; повторный запуск сохраняет уже заданные значения.
 
 Локальный Compose использует проект `dateandtime-local`, собственные тома MySQL и Grafana, случайные пароли базы и привязку всех опубликованных портов к loopback. `compose.local.yaml` дополняет основной `compose.yaml`. Существующие корневые `.env` и `.env.production` не изменяются. В браузере запросы идут на локальный `/api/`; демо-данные фронтенда и удалённый сервер не используются.
 

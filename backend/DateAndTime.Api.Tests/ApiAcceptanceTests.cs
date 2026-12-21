@@ -14,6 +14,81 @@ public sealed class ApiAcceptanceTests
 {
     private const string ItemId = "00000000-0000-0000-0000-000000000123";
 
+    [Fact]
+    public async Task EleventhApplicationIsRateLimitedWithoutSavingIt()
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        for (var i = 0; i < 10; i++)
+        {
+            using var response = await client.PostAsJsonAsync("/api/applications", ValidApplication());
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
+        using var rejected = await client.PostAsJsonAsync("/api/applications", ValidApplication());
+        Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        Assert.Equal(10, await scope.ServiceProvider.GetRequiredService<AppDbContext>().Applications.CountAsync());
+    }
+
+    [Fact]
+    public async Task RegisteringWithGuestApplicationEmailDoesNotClaimTheApplication()
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        using var created = await client.PostAsJsonAsync("/api/applications", ValidApplication());
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        using var registration = await client.PostAsJsonAsync("/api/auth/register", new { email = "request@example.test", password = "A-long-password-123", displayName = "New client", role = "Manager" });
+        registration.EnsureSuccessStatusCode();
+        var auth = await registration.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Client", auth.GetProperty("role").GetString());
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.GetProperty("accessToken").GetString());
+        Assert.Empty((await client.GetFromJsonAsync<JsonElement[]>("/api/applications/mine"))!);
+        using var scope = factory.Services.CreateScope();
+        var application = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Applications.SingleAsync();
+        Assert.Null(application.UserId);
+        Assert.Equal(ApplicationStatus.New, application.Status);
+    }
+
+    [Theory]
+    [InlineData("GET", "/api/services/admin")]
+    [InlineData("GET", "/api/portfolio/admin")]
+    [InlineData("POST", "/api/services")]
+    [InlineData("POST", "/api/portfolio")]
+    [InlineData("PUT", "/api/services/" + ItemId)]
+    [InlineData("PUT", "/api/portfolio/" + ItemId)]
+    [InlineData("DELETE", "/api/services/" + ItemId)]
+    [InlineData("DELETE", "/api/portfolio/" + ItemId)]
+    [InlineData("DELETE", "/api/applications/" + ItemId)]
+    public async Task ManagerCannotUseAdministratorOnlyOperations(string method, string path)
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await CreateUserToken(factory, UserRole.Manager));
+        using var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path));
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ManagerCanReadAndUpdateApplicationsButCannotDeleteThem()
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await CreateUserToken(factory, UserRole.Client));
+        using var created = await client.PostAsJsonAsync("/api/applications", ValidApplication());
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await CreateUserToken(factory, UserRole.Manager));
+        var applications = await client.GetFromJsonAsync<JsonElement[]>("/api/applications");
+        Assert.Equal(id, Assert.Single(applications!).GetProperty("id").GetGuid());
+        using var updated = await client.PatchAsJsonAsync($"/api/applications/{id}/status", new { status = "inProgress" });
+        Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
+        using var denied = await client.DeleteAsync($"/api/applications/{id}");
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        applications = await client.GetFromJsonAsync<JsonElement[]>("/api/applications");
+        Assert.Equal("inProgress", Assert.Single(applications!).GetProperty("status").GetString());
+    }
+
     [Theory]
     [InlineData("GET", "/api/services/admin")]
     [InlineData("GET", "/api/portfolio/admin")]

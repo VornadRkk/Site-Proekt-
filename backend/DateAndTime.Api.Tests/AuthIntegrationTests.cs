@@ -22,6 +22,32 @@ public sealed class ApiFactory : WebApplicationFactory<Program> {
  }
 }
 public sealed class AuthIntegrationTests {
+ [Fact] public async Task ConfiguredDemoAccountsHaveDistinctRolesAndAreIdempotent() {
+  await using var factory = new ApiFactory();
+  using var scope = factory.Services.CreateScope();
+  var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+  var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher>();
+  var values = new Dictionary<string, string?> { ["DemoUsers:Enabled"] = "true" };
+  foreach (var role in Enum.GetValues<UserRole>()) {
+   values[$"DemoUsers:{role}:Email"] = $"{role.ToString().ToLowerInvariant()}@example.test";
+   values[$"DemoUsers:{role}:Password"] = $"{role}-test-password-123";
+  }
+  var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+  await DatabaseInitializer.InitializeAsync(db, configuration, hasher);
+  await DatabaseInitializer.InitializeAsync(db, configuration, hasher);
+  Assert.Equal(3, await db.Users.CountAsync());
+  using var client = factory.CreateClient();
+  foreach (var role in Enum.GetValues<UserRole>()) {
+   var login = await client.PostAsJsonAsync("/api/auth/login", new { email = values[$"DemoUsers:{role}:Email"], password = values[$"DemoUsers:{role}:Password"] });
+   login.EnsureSuccessStatusCode();
+   var response = await login.Content.ReadFromJsonAsync<JsonElement>();
+   Assert.Equal(role.ToString(), response.GetProperty("role").GetString());
+  }
+  values["DemoUsers:Manager:Email"] = values["DemoUsers:Client:Email"];
+  await Assert.ThrowsAsync<InvalidOperationException>(() => DatabaseInitializer.InitializeAsync(db, new ConfigurationBuilder().AddInMemoryCollection(values).Build(), hasher));
+  Assert.Equal(3, await db.Users.CountAsync());
+  Assert.Equal(UserRole.Client, (await db.Users.SingleAsync(u => u.Email == "client@example.test")).Role);
+ }
  [Fact] public async Task RegistrationRolesAndApplicationIsolation() {
   await using var factory=new ApiFactory(); using var client=factory.CreateClient();
   var email="First@Example.test";

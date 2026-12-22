@@ -2,10 +2,21 @@ Set-StrictMode -Version Latest
 
 function Get-LocalSettings {
     $workspacePath = Split-Path -Parent $PSScriptRoot
+    $envFile = Join-Path $workspacePath 'output/local/.env'
+    $project = 'dateandtime-local'
+    if (Test-Path -LiteralPath $envFile) {
+        $projectLine = Get-Content -LiteralPath $envFile -Encoding UTF8 | Where-Object { $_ -match '^COMPOSE_PROJECT_NAME=' } | Select-Object -First 1
+        if ($projectLine) {
+            $project = ($projectLine -split '=', 2)[1]
+            if ($project -notmatch '^[a-z0-9][a-z0-9_-]*$') {
+                throw 'Invalid COMPOSE_PROJECT_NAME in the private local .env file.'
+            }
+        }
+    }
     return @{
         Root = $workspacePath
-        EnvFile = Join-Path $workspacePath 'output/local/.env'
-        Project = 'dateandtime-local'
+        EnvFile = $envFile
+        Project = $project
     }
 }
 

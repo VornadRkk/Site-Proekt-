@@ -97,7 +97,7 @@ jobs:
         dockerfile: [Dockerfile, backend/DateAndTime.Api/Dockerfile]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -f ${{ matrix.dockerfile }} -t dateandtime:scan .
+      - run: docker build --pull --no-cache -f ${{ matrix.dockerfile }} -t dateandtime:scan .
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: dateandtime:scan

@@ -162,6 +162,26 @@ public sealed class ApiAcceptanceTests
         Assert.Equal(ApplicationStatus.New, saved.Status);
     }
 
+    [Theory]
+    [InlineData("---", "+79991234567", "request@example.test")]
+    [InlineData("Иван!", "+79991234567", "request@example.test")]
+    [InlineData("Иван", "+79991234567", "123@123")]
+    [InlineData("Иван", "+79991234567", "123@123.123")]
+    [InlineData("Иван", "+123456", "request@example.test")]
+    public async Task InvalidContactDetailsCannotBeSubmitted(string clientName, string phone, string email)
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync("/api/applications", new
+        {
+            clientName, phone, email, eventType = "birthday",
+            eventDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)), guestCount = 10
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<AppDbContext>().Applications.ToListAsync());
+    }
+
     private static object ValidApplication() => new
     {
         clientName = "API acceptance", phone = "+79991234567", email = "request@example.test",

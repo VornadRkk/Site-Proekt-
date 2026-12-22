@@ -184,7 +184,12 @@ body { padding-bottom: var(--cookie-notice-space, 0px); }
 .privacy-consent { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1.25rem; color: var(--muted); font-size: .85rem; line-height: 1.6; }
 .privacy-consent .form-check-input { flex: 0 0 1.15rem; width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: var(--ink); cursor: pointer; }
 .privacy-consent a { color: var(--ink); text-underline-offset: .18em; }
-.privacy-page { max-width: 900px; line-height: 1.8; }
+.privacy-page { max-width: 900px; line-height: 1.6; text-align: center; }
+.privacy-page__header { overflow-wrap: anywhere; }
+.privacy-page__contents { padding: 1.5rem; border-block: 1px solid var(--line); }
+.privacy-page ul, .privacy-page ol { padding: 0; list-style-position: inside; }
+.privacy-page h3 { font-size: 1.1rem; margin-block: 1.5rem .75rem; }
+.account-placeholder { min-height: 4rem; max-width: 520px; background: var(--line); opacity: .35; border-radius: .25rem; }
 .privacy-page__date { color: var(--muted); font-size: .9rem; }
 .privacy-page section { margin-top: 2.5rem; scroll-margin-top: 7rem; }
 .privacy-page h2 { margin-bottom: 1rem; font-size: clamp(1.3rem, 3vw, 1.8rem); }

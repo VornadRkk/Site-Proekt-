@@ -7,6 +7,9 @@ import type { CreateApplicationRequest, EventType } from '../types/application'
 
 const initialForm: CreateApplicationRequest = { clientName: '', phone: '', email: '', eventType: 'celebration', eventDate: '', guestCount: 20, comment: '' }
 const eventTypes: EventType[] = ['celebration', 'theatre', 'birthday', 'wedding', 'corporate', 'other']
+const namePattern = /^\p{L}[\p{L} ]*\p{L}$/u
+const emailPattern = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{1,58}[A-Za-z0-9])$/i
+const phonePattern = /^\+?[0-9() -]+$/
 
 function getInitialForm(params: URLSearchParams): CreateApplicationRequest {
   const format = params.get('format') as EventType | null
@@ -49,8 +52,10 @@ export default function RequestPage() {
     if (submittingRef.current) return
     setError(null)
     const application = { ...form, clientName: form.clientName.trim(), phone: form.phone.trim(), email: form.email.trim(), comment: form.comment.trim(), guestCount: Number(guestCount) }
-    if (application.clientName.length < 2) { setError('Укажите имя: не меньше двух символов.'); return }
-    if (application.phone.replace(/\D/g, '').length < 6) { setError('Проверьте номер телефона: укажите не меньше шести цифр.'); return }
+    if (!namePattern.test(application.clientName)) { setError('Укажите имя: минимум две буквы. Допускаются только буквы и пробелы.'); return }
+    const phoneDigits = application.phone.replace(/\D/g, '').length
+    if (!phonePattern.test(application.phone) || phoneDigits < 10 || phoneDigits > 15) { setError('Проверьте номер телефона: требуется от 10 до 15 цифр.'); return }
+    if (!emailPattern.test(application.email)) { setError('Укажите действительный формат email, например name@example.com.'); return }
     if (application.eventDate < getToday()) { setError('Выберите сегодняшнюю или будущую дату.'); return }
     submittingRef.current = true
     setIsSubmitting(true)
@@ -63,7 +68,7 @@ export default function RequestPage() {
 
   return <section className="form-page"><div className="container py-5"><div className="row g-5 py-lg-5"><div className="col-lg-5"><span className="eyebrow">Давайте знакомиться</span><h1 className="display-title mt-3">Расскажите о своей идее</h1><p className="form-lead">Заполните короткую форму. Мы уточним детали, предложим творческий формат и подготовим ориентировочный расчёт.</p><div className="contact-block mt-5"><span>Можно связаться напрямую</span><a href="tel:+79990000000">+7 999 000-00-00</a><a href="mailto:hello@dateandtime.ru">hello@dateandtime.ru</a></div></div><div className="col-lg-6 ms-lg-auto"><form className="request-form" onSubmit={handleSubmit} aria-busy={isSubmitting}><fieldset disabled={isSubmitting}><legend className="visually-hidden">Данные для заявки</legend><div className="row g-4">
     <div className="col-12"><label className="form-label" htmlFor="clientName">Как к вам обращаться *</label><input className="form-control" id="clientName" name="clientName" value={form.clientName} onChange={(e) => updateField('clientName', e.target.value)} required minLength={2} maxLength={100} autoComplete="name" placeholder="Анна" /></div>
-    <div className="col-md-6"><label className="form-label" htmlFor="phone">Телефон *</label><input className="form-control" id="phone" name="phone" type="tel" value={form.phone} onChange={(e) => updateField('phone', e.target.value)} required minLength={6} maxLength={30} pattern="[0-9+\s\(\)\-]+" title="Укажите номер телефона цифрами; можно использовать +, пробелы, скобки и дефисы." autoComplete="tel" placeholder="+7 999 000-00-00" /></div>
+    <div className="col-md-6"><label className="form-label" htmlFor="phone">Телефон *</label><input className="form-control" id="phone" name="phone" type="tel" value={form.phone} onChange={(e) => updateField('phone', e.target.value)} required minLength={10} maxLength={30} pattern="\+?[0-9\(\) \-]+" title="Укажите от 10 до 15 цифр. Можно использовать + в начале, пробелы, скобки и дефисы." autoComplete="tel" placeholder="+7 999 000-00-00" /></div>
     <div className="col-md-6"><label className="form-label" htmlFor="email">Email *</label><input className="form-control" id="email" name="email" type="email" value={form.email} onChange={(e) => updateField('email', e.target.value)} required maxLength={254} autoComplete="email" placeholder="name@example.com" /></div>
     <div className="col-md-6"><label className="form-label" htmlFor="eventType">Формат проекта *</label><select className="form-select" id="eventType" name="eventType" value={form.eventType} onChange={(e) => updateField('eventType', e.target.value as EventType)} required><option value="celebration">Праздник</option><option value="theatre">Театральная программа</option><option value="birthday">День рождения</option><option value="wedding">Свадьба</option><option value="corporate">Корпоратив</option><option value="other">Другое</option></select></div>
     <div className="col-md-6"><label className="form-label" htmlFor="eventDate">Предполагаемая дата *</label><input className="form-control" id="eventDate" name="eventDate" type="date" value={form.eventDate} min={getToday()} onChange={(e) => updateField('eventDate', e.target.value)} required /></div>

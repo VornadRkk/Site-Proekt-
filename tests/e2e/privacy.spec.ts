@@ -59,3 +59,27 @@ test('unified login and registration require fresh consent', async ({ page }) =>
   await expect(page.getByRole('checkbox')).not.toBeChecked()
   await expect(page.getByRole('checkbox')).toHaveAttribute('required', '')
 })
+
+test('invalid request contacts cannot be submitted', async ({ page }) => {
+  let submissions = 0
+  page.on('request', request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/applications') submissions++
+  })
+  await page.goto('/request')
+  await page.getByRole('button', { name: 'Принять', exact: true }).click()
+  await page.locator('#phone').fill('+79991234567')
+  await page.locator('#eventDate').fill(new Date(Date.now() + 86400000 * 30).toISOString().slice(0, 10))
+  await page.locator('#email').fill('contact@example.test')
+  await page.getByRole('checkbox').check()
+  const submit = page.getByRole('button', { name: 'Отправить заявку', exact: true })
+  await page.locator('#clientName').fill('---')
+  await submit.click()
+  await expect(page.getByRole('alert')).toContainText('только буквы и пробелы')
+  await page.locator('#clientName').fill('Иван')
+  for (const email of ['123@123', '123@123.123']) {
+    await page.locator('#email').fill(email)
+    await submit.click()
+    await expect(page.getByRole('alert')).toContainText('формат email')
+  }
+  expect(submissions).toBe(0)
+})

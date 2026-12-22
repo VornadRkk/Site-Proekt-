@@ -74,7 +74,7 @@ public sealed class ApplicationsController(AppDbContext dbContext) : ControllerB
         return NoContent();
     }
 
-    [HttpDelete("{id:guid}"), Authorize(Roles = "Admin")]
+    [HttpDelete("{id:guid}"), Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         var item = await dbContext.Applications.FindAsync([id], cancellationToken);

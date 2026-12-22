@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { authAllowed, authenticate, session, tokenKey, type Session } from '../api/auth'
 import PrivacyConsent from '../components/PrivacyConsent'
+import Layout from '../components/Layout'
 import { apiRequest, ApiError } from '../api/client'
 import AdminPage from './AdminPage'
 
@@ -73,15 +74,13 @@ export default function AccountPage() {
   }
 
   if (!authAllowed) return <Navigate to="/" replace />
-  if (user?.role === 'Admin' || user?.role === 'Manager') return <AdminPage user={user} onLogout={logout} />
-
-  return <section className="container py-5" aria-busy={restoring}>
+  return <Layout onLogout={user ? logout : undefined}>
+    {user?.role === 'Admin' || user?.role === 'Manager' ? <AdminPage user={user} /> : <section className="container py-5" aria-busy={restoring}>
     <h1>Личный кабинет</h1>
     {error && <p role="alert">{error}</p>}
     {restoring ? <div className="account-placeholder" aria-hidden="true" /> : user ? <>
       <p>{user.displayName}</p>
       <p>Роль: клиент</p>
-      <button className="btn btn-outline-dark" onClick={logout}>Выйти</button>
       <p><Link to="/request">Оставить заявку</Link></p>
       <h2>Мои заявки</h2>
       <div aria-busy={items === null && !error}>
@@ -98,6 +97,7 @@ export default function AccountPage() {
       <button className="btn btn-dark mt-3" disabled={submitting}>{mode === 'login' ? 'Войти' : 'Зарегистрироваться'}</button>
       <button className="btn btn-link" type="button" disabled={submitting} onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Создать аккаунт' : 'Уже есть аккаунт'}</button>
     </form>}
-  </section>
+  </section>}
+  </Layout>
 }
 

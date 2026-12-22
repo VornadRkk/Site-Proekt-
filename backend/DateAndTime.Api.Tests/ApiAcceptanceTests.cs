@@ -58,7 +58,6 @@ public sealed class ApiAcceptanceTests
     [InlineData("PUT", "/api/portfolio/" + ItemId)]
     [InlineData("DELETE", "/api/services/" + ItemId)]
     [InlineData("DELETE", "/api/portfolio/" + ItemId)]
-    [InlineData("DELETE", "/api/applications/" + ItemId)]
     public async Task ManagerCannotUseAdministratorOnlyOperations(string method, string path)
     {
         await using var factory = new ApiFactory();
@@ -69,7 +68,7 @@ public sealed class ApiAcceptanceTests
     }
 
     [Fact]
-    public async Task ManagerCanReadAndUpdateApplicationsButCannotDeleteThem()
+    public async Task ManagerCanReadUpdateAndDeleteApplications()
     {
         await using var factory = new ApiFactory();
         using var client = factory.CreateClient();
@@ -83,10 +82,11 @@ public sealed class ApiAcceptanceTests
         Assert.Equal(id, Assert.Single(applications!).GetProperty("id").GetGuid());
         using var updated = await client.PatchAsJsonAsync($"/api/applications/{id}/status", new { status = "inProgress" });
         Assert.Equal(HttpStatusCode.NoContent, updated.StatusCode);
-        using var denied = await client.DeleteAsync($"/api/applications/{id}");
-        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
         applications = await client.GetFromJsonAsync<JsonElement[]>("/api/applications");
         Assert.Equal("inProgress", Assert.Single(applications!).GetProperty("status").GetString());
+        using var deleted = await client.DeleteAsync($"/api/applications/{id}");
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Empty((await client.GetFromJsonAsync<JsonElement[]>("/api/applications"))!);
     }
 
     [Theory]

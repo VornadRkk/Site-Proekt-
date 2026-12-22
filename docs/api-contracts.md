@@ -16,7 +16,7 @@
 | POST | `/api/applications` | Публичный | Создать заявку → `201 {id,status,createdAtUtc}`; лимит 10 запросов в минуту на IP. |
 | GET | `/api/applications` | Admin, Manager | Список заявок, новые первыми. |
 | PATCH | `/api/applications/{id}/status` | Admin, Manager | `{status}` → `204` или `404`. Допустимы `new`, `inProgress`, `completed`, `rejected`. |
-| DELETE | `/api/applications/{id}` | Admin | Удалить заявку безвозвратно → `204` или `404`. |
+| DELETE | `/api/applications/{id}` | Admin, Manager | Удалить заявку безвозвратно → `204` или `404`. |
 
 Закрытые методы требуют `Authorization: Bearer <accessToken>`. Токен подписан HS256; срок действия задаётся `Jwt__LifetimeHours` (8 часов по умолчанию).
 

@@ -23,5 +23,5 @@ function ScrollToTop() {
 }
 
 export default function App() {
-  return <><ScrollToTop /><Routes><Route path="/admin" element={<Navigate to="/account" replace />} /><Route element={<Layout />}><Route index element={<HomePage />} /><Route path="services" element={<ServicesPage />} /><Route path="portfolio" element={<PortfolioPage />} /><Route path="pricing" element={<PricingPage />} /><Route path="privacy" element={<PrivacyPage />} /><Route path="contacts" element={<ContactsPage />} /><Route path="account" element={<AccountPage />} /><Route path="request" element={<RequestPage />} /><Route path="*" element={<NotFoundPage />} /></Route></Routes><CookieNotice /></>
+  return <><ScrollToTop /><Routes><Route path="/admin" element={<Navigate to="/account" replace />} /><Route path="account" element={<AccountPage />} /><Route element={<Layout />}><Route index element={<HomePage />} /><Route path="services" element={<ServicesPage />} /><Route path="portfolio" element={<PortfolioPage />} /><Route path="pricing" element={<PricingPage />} /><Route path="privacy" element={<PrivacyPage />} /><Route path="contacts" element={<ContactsPage />} /><Route path="request" element={<RequestPage />} /><Route path="*" element={<NotFoundPage />} /></Route></Routes><CookieNotice /></>
 }

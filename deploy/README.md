@@ -34,7 +34,7 @@ Point the domain DNS to the authorized VPS and obtain a valid certificate for th
 
 All users sign in through `/account` over HTTPS. Public registration creates Client. Managers may read and update application status; only administrators may delete applications or manage content. `/admin` redirects to `/account`. The production API accepts HTTPS through the trusted loopback nginx proxy; the existing wrapper requires adjustment for HTTPS production health checks.
 
-The workflow runs after a push to `main` and through **Actions → Deploy production → Run workflow**. It builds with `VITE_USE_MOCKS=false` and an empty `VITE_API_URL`, so the browser calls the same site's API. Build and test checks run before an upload. Deployments are serialized.
+The workflow runs after a push to `main` and through **Actions → Deploy production → Run workflow**. It runs the required checks and stores a verified release archive. For the Windows-hosted local installation, run `Start-Local.cmd` from the updated checkout. Enable SSH publication to a VPS by setting the repository variable `DEPLOY_TARGET` to `vps`. It builds with `VITE_USE_MOCKS=false` and an empty `VITE_API_URL`, so the browser calls the same site's API. Build and test checks run before an upload. Deployments are serialized.
 
 In repository **Settings → Secrets and variables → Actions**, add these repository secrets:
 

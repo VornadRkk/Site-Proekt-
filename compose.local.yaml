@@ -16,5 +16,13 @@ services:
     ports: !override ["127.0.0.1:33000:3000"]
     volumes:
       - grafana_local_data:/var/lib/grafana
+  public-gateway:
+    profiles: ["public"]
+    build: .
+    ports: ["127.0.0.1:8766:80"]
+    volumes:
+      - ./deploy/nginx.public-local.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
 volumes:
   grafana_local_data:

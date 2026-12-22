@@ -18,7 +18,7 @@ jobs:
       contents: read
       security-events: write
     uses: ./.github/workflows/quality.yml
-  deploy:
+  release:
     needs: quality
     if: github.repository == 'VornadRkk/Site-Proekt-' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-24.04
@@ -58,6 +58,22 @@ jobs:
           cp -a dist/. .release/frontend/
           tar -czf release.tar.gz -C .release frontend backend
 
+      - name: Store verified release
+        uses: actions/upload-artifact@v4
+        with:
+          name: dateandtime-release
+          path: release.tar.gz
+          if-no-files-found: error
+
+  deploy:
+    needs: release
+    if: vars.DEPLOY_TARGET == 'vps' && github.repository == 'VornadRkk/Site-Proekt-' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dateandtime-release
       - name: Upload and activate release
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}

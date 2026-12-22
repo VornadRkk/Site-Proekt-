@@ -1,5 +1,5 @@
-[CmdletBinding()]
-param([string]$BaseUrl = 'http://localhost:8080')
+﻿[CmdletBinding()]
+param([string]$BaseUrl = 'https://localhost:8443')
 
 $ErrorActionPreference = 'Stop'
 $target = [Uri]$BaseUrl

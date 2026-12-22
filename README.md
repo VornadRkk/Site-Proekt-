@@ -22,20 +22,20 @@
 
 ## Стенд защиты без Docker
 
-На подготовленном Windows ПК: Start-Defense-Local.cmd и Stop-Defense-Local.cmd. Подробности и перенос на другой компьютер: [docs/defense-local.md](docs/defense-local.md).
+На подготовленном Windows ПК: Start-Defense-Local.cmd (https://localhost:8443), Start-PublicDemo.cmd (временный публичный HTTPS) и Stop-Defense-Local.cmd. Подробности и перенос на другой компьютер: [docs/defense-local.md](docs/defense-local.md).
 
 ## Безопасность и демонстрация
 
 - [Сверка с требованиями спринта 2 и кратким планом](docs/security-review.md).
 - [Готовый сценарий показа преподавателю](docs/security-demo.md).
-- [Публикация aimedfarm.ru и проверка HTTPS](docs/domain-deployment.md).
+- [Публичный HTTPS-адрес](docs/domain-deployment.md).
 
 Регистрация всегда создаёт Client. Менеджер просматривает все заявки и изменяет их статусы; только Admin может удалять заявки и управлять услугами и портфолио. Все роли входят через /account. Свои заявки фильтруются по UserId проверенной сессии. Пароли хэшируются PBKDF2 с солью; вход и регистрация ограничены по IP. Production API требует HTTPS; локальная разработка использует HTTP на loopback. Разрешение публичного HTTP-входа из прежней конфигурации удалено.
 
 Для демонстрации выполните из корня проекта в PowerShell:
 
 ~~~powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-Security.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-Security.ps1 -BaseUrl https://localhost:8443
 ~~~
 
 Перед запуском выдержите минуту без входов и регистрации. Скрипт создаёт тестовые аккаунты/заявку и проверяет заголовки, 401/403/429, запрет повышения роли, уникальность email, поддельный JWT и изоляцию заявок. Отчёт без секретов: output/security/local-verification.json.

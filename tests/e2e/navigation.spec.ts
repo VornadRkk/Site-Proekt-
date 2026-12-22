@@ -20,4 +20,5 @@ test('public HTTP site hides the account and redirects its unavailable page', as
   await expect(page.getByRole('banner').getByRole('link', { name: 'Личный кабинет', exact: true })).toHaveCount(0)
   await expect(page.getByText('Вход станет доступен после подключения HTTPS.')).toHaveCount(0)
   await expect(page.getByRole('banner').getByRole('link', { name: 'Контакты', exact: true })).toBeVisible()
+  await page.unrouteAll({ behavior: 'wait' })
 })

@@ -19,6 +19,7 @@ public sealed class TokenSecurityTests
     [InlineData("dateandtime-api", "dateandtime-web", "UnknownRole", false)]
     [InlineData("dateandtime-api", "dateandtime-web", "999", false)]
     [InlineData("dateandtime-api", "dateandtime-web", "Admin", false)]
+    [InlineData("dateandtime-api", "dateandtime-web", "Manager", false)]
     [InlineData("dateandtime-api", "dateandtime-web", "Client", true)]
     public async Task SignedTokensWithInvalidClaimsOrExpiryAreRejected(string issuer, string audience, string? role, bool expired)
     {

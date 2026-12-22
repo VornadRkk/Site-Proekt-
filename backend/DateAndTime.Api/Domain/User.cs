@@ -14,5 +14,6 @@ public sealed class User
 public enum UserRole
 {
     Client = 0,
-    Admin = 1
+    Admin = 1,
+    Manager = 2
 }

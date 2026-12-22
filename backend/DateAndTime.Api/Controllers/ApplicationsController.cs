@@ -60,11 +60,11 @@ public sealed class ApplicationsController(AppDbContext dbContext) : ControllerB
         return Ok(await dbContext.Applications.AsNoTracking().Where(x => x.UserId == id).OrderByDescending(x => x.CreatedAtUtc).ToListAsync(cancellationToken));
     }
 
-    [HttpGet, Authorize(Roles = "Admin")]
+    [HttpGet, Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
         Ok(await dbContext.Applications.AsNoTracking().OrderByDescending(x => x.CreatedAtUtc).ToListAsync(cancellationToken));
 
-    [HttpPatch("{id:guid}/status"), Authorize(Roles = "Admin")]
+    [HttpPatch("{id:guid}/status"), Authorize(Roles = "Admin,Manager")]
     public async Task<IActionResult> UpdateStatus(Guid id, UpdateApplicationStatusRequest request, CancellationToken cancellationToken)
     {
         var item = await dbContext.Applications.FindAsync([id], cancellationToken);

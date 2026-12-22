@@ -1,6 +1,6 @@
 # Date and Time
 
-Сайт организации праздников: React + TypeScript, ASP.NET Core 8, EF Core и MySQL. Каталог услуг, портфолио, заявки, личный кабинет Client и административный интерфейс Admin.
+Сайт организации праздников: React + TypeScript, ASP.NET Core 8, EF Core и MySQL. Каталог услуг, портфолио, заявки, единый личный кабинет с ролями Client, Manager и Admin.
 
 ## Запуск на компьютере
 
@@ -10,28 +10,32 @@
 |---|---|
 | Сайт | http://localhost:8080 |
 | Кабинет | http://localhost:8080/account |
-| Администратор | http://localhost:8080/admin |
+| Клиент, менеджер, администратор | http://localhost:8080/account |
 | API / Swagger | http://localhost:5080/swagger |
 | Health-check с проверкой БД | http://localhost:5080/health |
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:33000 |
 
-Уникальные пароли создаются автоматически в output/local/.env, исключённом из Git и Docker build context. Не показывайте файл преподавателю. ADMIN_EMAIL и ADMIN_PASSWORD — первый администратор; Grafana: логин admin, пароль GRAFANA_PASSWORD. Смена значения в env не сбрасывает пароль существующей учётной записи.
+Уникальные пароли создаются автоматически в output/local/.env, исключённом из Git и Docker build context. Не показывайте файл преподавателю. DEMO_CLIENT_EMAIL/PASSWORD, DEMO_MANAGER_EMAIL/PASSWORD и DEMO_ADMIN_EMAIL/PASSWORD — три демонстрационных аккаунта. На существующей базе старый администратор сохраняется; ADMIN_EMAIL и ADMIN_PASSWORD используются для обычной первоначальной настройки вне демо-режима; Grafana: логин admin, пароль GRAFANA_PASSWORD. Смена значения в env не сбрасывает пароль существующей учётной записи.
 
 **Stop-Local.cmd** останавливает стенд и сохраняет данные. После первой успешной сборки **Start-Local-Offline.cmd** запускает имеющиеся образы без скачивания и сборки. Все сервисы опубликованы только на loopback. Подробности и диагностика: [локальный запуск](docs/local-run.md).
+
+## Стенд защиты без Docker
+
+На подготовленном Windows ПК: Start-Defense-Local.cmd (https://localhost:8443), Start-PublicDemo.cmd (временный публичный HTTPS) и Stop-Defense-Local.cmd. Подробности и перенос на другой компьютер: [docs/defense-local.md](docs/defense-local.md).
 
 ## Безопасность и демонстрация
 
 - [Сверка с требованиями спринта 2 и кратким планом](docs/security-review.md).
 - [Готовый сценарий показа преподавателю](docs/security-demo.md).
-- [Публикация aimedfarm.ru и проверка HTTPS](docs/domain-deployment.md).
+- [Публичный HTTPS-адрес](docs/domain-deployment.md).
 
-Регистрация всегда создаёт Client. Административные API требуют Admin JWT. Свои заявки фильтруются по UserId проверенной сессии. Пароли хэшируются PBKDF2 с солью; вход и регистрация ограничены по IP. Production API требует HTTPS; локальная разработка использует HTTP на loopback. Разрешение публичного HTTP-входа из прежней конфигурации удалено.
+Регистрация всегда создаёт Client. Менеджер просматривает все заявки и изменяет их статусы; только Admin может удалять заявки и управлять услугами и портфолио. Все роли входят через /account. Свои заявки фильтруются по UserId проверенной сессии. Пароли хэшируются PBKDF2 с солью; вход и регистрация ограничены по IP. Production API требует HTTPS; локальная разработка использует HTTP на loopback. Разрешение публичного HTTP-входа из прежней конфигурации удалено.
 
 Для демонстрации выполните из корня проекта в PowerShell:
 
 ~~~powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-Security.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-Security.ps1 -BaseUrl https://localhost:8443
 ~~~
 
 Перед запуском выдержите минуту без входов и регистрации. Скрипт создаёт тестовые аккаунты/заявку и проверяет заголовки, 401/403/429, запрет повышения роли, уникальность email, поддельный JWT и изоляцию заявок. Отчёт без секретов: output/security/local-verification.json.
@@ -59,4 +63,4 @@ Quality workflow включает xUnit, Playwright, k6, метрики, CodeQL,
 
 VPS: [deploy/README.md](deploy/README.md). Публичная доступность домена требует DNS и действующего сертификата. Локальный запуск не означает, что домен уже опубликован.
 
-По явному исключению спринта 2 база остаётся MySQL; применяются MySQL exporter и роли Client/Admin. Отдельная роль Manager и управление пользователями из общего плана не входят в реализованный объём. Словарь данных: [data-dictionary.md](docs/data-dictionary.md), API: [api-contracts.md](docs/api-contracts.md), критерии: [requirements-and-acceptance.md](docs/requirements-and-acceptance.md).
+База остаётся MySQL; применяются MySQL exporter и роли Client/Manager/Admin. Публичная регистрация создаёт только Client. Словарь данных: [data-dictionary.md](docs/data-dictionary.md), API: [api-contracts.md](docs/api-contracts.md), критерии: [requirements-and-acceptance.md](docs/requirements-and-acceptance.md).

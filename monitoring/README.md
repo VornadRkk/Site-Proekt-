@@ -14,3 +14,7 @@
 Восемь панелей: доступность API/MySQL, запросы API в секунду, p95 задержки, доля 5xx, соединения MySQL, запросы MySQL в секунду, время работы MySQL. У показателей доступности 0 отмечается красным, 1 — зелёным.
 
 Compose предназначен для локальной разработки и CI: опубликованные порты ограничены loopback, демонстрационные MySQL-настройки не подходят для production. Мониторинг на рабочий VPS обычным workflow deploy не устанавливается; production-подключение требует отдельных серверных настроек и учётных данных.
+
+## Стенд защиты на Windows
+
+Локальные процессы MySQL, API, React, MySQL exporter, Prometheus и Grafana запускаются `Start-Defense-Local.cmd`. Конфигурация `prometheus.local-windows.yml` собирает API на 5080 и exporter на 9104; Grafana использует локальный Prometheus. Для exporter применяется отдельный MySQL-аккаунт без прав на таблицы клиентов и параметр `collect[]=global_status`. Промежуточные данные и пароли в `output/defense-local`. `Stop-Defense-Local.cmd` завершает процессы стенда, сохраняя данные. Подробности в [инструкции стенда](../docs/defense-local.md).

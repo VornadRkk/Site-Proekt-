@@ -33,6 +33,13 @@ function Initialize-LocalEnvironment {
         JWT_KEY = (New-LocalSecret -Bytes 32)
         ADMIN_EMAIL = 'admin@dateandtime.local'
         ADMIN_PASSWORD = ('Aa1!' + (New-LocalSecret -Bytes 16))
+        DEMO_USERS_ENABLED = 'true'
+        DEMO_CLIENT_EMAIL = 'client@dateandtime.local'
+        DEMO_CLIENT_PASSWORD = ('Aa1!' + (New-LocalSecret -Bytes 16))
+        DEMO_MANAGER_EMAIL = 'manager@dateandtime.local'
+        DEMO_MANAGER_PASSWORD = ('Aa1!' + (New-LocalSecret -Bytes 16))
+        DEMO_ADMIN_EMAIL = 'demo-admin@dateandtime.local'
+        DEMO_ADMIN_PASSWORD = ('Aa1!' + (New-LocalSecret -Bytes 16))
         GRAFANA_PASSWORD = ('Aa1!' + (New-LocalSecret -Bytes 16))
         MYSQL_LOCAL_PASSWORD = (New-LocalSecret)
         MYSQL_LOCAL_ROOT_PASSWORD = (New-LocalSecret)
@@ -108,7 +115,7 @@ Wait-LocalEndpoint -Uri 'http://localhost:33000/api/health'
 
 Write-Host ''
 Write-Host 'Ready: http://localhost:8080'
-Write-Host 'Administrator: http://localhost:8080/admin'
+Write-Host 'Account (client, manager, administrator): http://localhost:8080/account'
 Write-Host 'Grafana: http://localhost:33000 (user: admin)'
 Write-Host 'Prometheus: http://localhost:9090'
 Write-Host "Private passwords: $($settings.EnvFile)"

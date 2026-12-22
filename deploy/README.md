@@ -16,21 +16,23 @@ Use the server's actual numeric version in `Database__ServerVersion` (for exampl
 
 Create `/etc/dateandtime/api.env` from [api.env.example](api.env.example), replacing the connection string and MySQL version. Keep it root-owned with permissions `600`. Passwords containing connection-string or EnvironmentFile quoting characters must be escaped according to their respective formats.
 
+For an isolated demonstration database, optionally set `DemoUsers__Enabled=true` and `DemoUsers__Client__Email` / `DemoUsers__Client__Password`, `DemoUsers__Manager__Email` / `DemoUsers__Manager__Password`, `DemoUsers__Admin__Email` / `DemoUsers__Admin__Password` with distinct addresses and strong private passwords. The initializer creates all three roles; it does not promote or reset existing accounts. Leave demo mode disabled on a normal production database.
+
 Also set `Jwt__Key` to a cryptographically random secret of at least 32 characters, and set `Admin__Email` / `Admin__Password` to the initial administrator credentials. These values are read only when the users table is empty; changing the environment password later does not reset the stored password hash. Do not use the development-only credentials from `appsettings.Development.json` on a shared server.
 
 Generate an Ed25519 key dedicated to Actions. Keep the private key outside the repository, and copy only its public key to the VPS. Upload the `deploy/` directory, then run as root:
 
 ```bash
-bash deploy/provision.sh 194.226.125.251 /root/dateandtime-actions.pub
+bash deploy/provision.sh aimedfarm.ru /root/dateandtime-actions.pub
 ```
 
 The public key receives the OpenSSH `restrict` option, disabling forwarding and interactive terminals. SFTP/SCP and the deployment command remain available. Running provision again updates this project's files and preserves existing authorized keys.
 
-The nginx template initially uses HTTP. When a domain is available, point its DNS to the VPS, provision with that hostname, and enable HTTPS with the site's certificate. Check the firewall permits TCP 80 (and 443 for HTTPS); leave the API and MySQL ports private.
+Point the domain DNS to the authorized VPS and obtain a valid certificate for the domain (the template uses /etc/letsencrypt/live/<domain>). After provisioning, install nginx.https.conf with __SERVER_NAME__ replaced by the domain; verify nginx -t and reload. The release health check must be adapted to HTTPS before using the deployment wrapper. Check the firewall permits TCP 80 (and 443 for HTTPS); leave the API and MySQL ports private.
 
 ## GitHub Actions
 
-The current deployment intentionally allows sign-in over HTTP, as requested by the site owner. `.env.production` sets `VITE_ALLOW_HTTP_AUTH=true`, and `appsettings.Production.json` sets `Authentication:AllowHttp=true`. `/account` is the client account and `/admin` is administrator sign-in; authentication, roles, and rate limits remain enforced. Passwords and tokens are unencrypted in transit over HTTP. When switching to HTTPS, remove the frontend flag and set `Authentication__AllowHttp=false` on the server. The SSH tunnel remains an optional way to access administration.
+All users sign in through `/account` over HTTPS. Public registration creates Client. Managers may read and update application status; only administrators may delete applications or manage content. `/admin` redirects to `/account`. The production API accepts HTTPS through the trusted loopback nginx proxy; the existing wrapper requires adjustment for HTTPS production health checks.
 
 The workflow runs after a push to `main` and through **Actions → Deploy production → Run workflow**. It builds with `VITE_USE_MOCKS=false` and an empty `VITE_API_URL`, so the browser calls the same site's API. Build and test checks run before an upload. Deployments are serialized.
 
@@ -64,7 +66,7 @@ systemctl status dateandtime-api --no-pager
 journalctl -u dateandtime-api -n 80 --no-pager
 nginx -t
 curl --fail http://127.0.0.1:5080/health
-curl --fail -H 'Host: 194.226.125.251' http://127.0.0.1/api/services
+curl --fail --resolve aimedfarm.ru:443:127.0.0.1 https://aimedfarm.ru/api/services
 ```
 
 Official references: [ASP.NET Core with nginx and systemd](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-8.0), [GitHub Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), [workflow concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).

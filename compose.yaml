@@ -26,6 +26,13 @@ services:
       Database__ServerVersion: 8.4.0
       Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env}
       Admin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      DemoUsers__Enabled: ${DEMO_USERS_ENABLED:-false}
+      DemoUsers__Client__Email: ${DEMO_CLIENT_EMAIL:-client@dateandtime.local}
+      DemoUsers__Client__Password: ${DEMO_CLIENT_PASSWORD:-}
+      DemoUsers__Manager__Email: ${DEMO_MANAGER_EMAIL:-manager@dateandtime.local}
+      DemoUsers__Manager__Password: ${DEMO_MANAGER_PASSWORD:-}
+      DemoUsers__Admin__Email: ${DEMO_ADMIN_EMAIL:-demo-admin@dateandtime.local}
+      DemoUsers__Admin__Password: ${DEMO_ADMIN_PASSWORD:-}
     ports:
       - "127.0.0.1:5080:8080"
     depends_on:

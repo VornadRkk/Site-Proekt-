@@ -43,7 +43,7 @@ test('request cannot be submitted without explicit consent', async ({ page }) =>
   await expect(consent).toBeChecked()
 })
 
-test('login, registration and admin login require fresh consent', async ({ page }) => {
+test('unified login and registration require fresh consent', async ({ page }) => {
   await page.goto('/account')
   await page.getByRole('button', { name: 'Принять', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Вход', exact: true })).toBeVisible()
@@ -54,7 +54,8 @@ test('login, registration and admin login require fresh consent', async ({ page 
   await expect(consent).not.toBeChecked()
   await expect(consent).toHaveAttribute('required', '')
   await page.goto('/admin')
-  await expect(page.getByRole('heading', { name: 'Вход администратора' })).toBeVisible()
+  await expect(page).toHaveURL(/\/account$/)
+  await expect(page.getByRole('heading', { name: 'Вход', exact: true })).toBeVisible()
   await expect(page.getByRole('checkbox')).not.toBeChecked()
   await expect(page.getByRole('checkbox')).toHaveAttribute('required', '')
 })

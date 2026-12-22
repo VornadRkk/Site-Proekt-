@@ -1,0 +1,64 @@
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+	storage file_system {
+		root {$DATEANDTIME_TLS_STORAGE}
+	}
+}
+
+http://localhost:8080, http://127.0.0.1:8080 {
+	bind 127.0.0.1
+	redir https://localhost:8443{uri} 308
+}
+
+(site) {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+		-Server
+	}
+	@api path /api/*
+	handle @api {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy 127.0.0.1:5080 {
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+	handle /health {
+		reverse_proxy 127.0.0.1:5080
+	}
+	handle /metrics {
+		respond 404
+	}
+	handle {
+		root * {$DATEANDTIME_DIST}
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+https://localhost:8443 {
+	bind 127.0.0.1
+	tls internal
+	import site
+}
+
+# Only the loopback-connected tunnel client can reach this listener.
+# Its public edge must terminate HTTPS before forwarding over its encrypted tunnel.
+http://:8766 {
+	bind 127.0.0.1
+	route {
+		@insecure not header X-Forwarded-Proto https
+		respond @insecure 403
+		import site
+	}
+}

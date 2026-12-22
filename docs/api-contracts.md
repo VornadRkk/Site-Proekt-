@@ -14,8 +14,8 @@
 | PUT | `/api/portfolio/{id}` | Admin | Обновить → `204` или `404`. |
 | DELETE | `/api/portfolio/{id}` | Admin | Снять с публикации → `204` или `404`. |
 | POST | `/api/applications` | Публичный | Создать заявку → `201 {id,status,createdAtUtc}`; лимит 10 запросов в минуту на IP. |
-| GET | `/api/applications` | Admin | Список заявок, новые первыми. |
-| PATCH | `/api/applications/{id}/status` | Admin | `{status}` → `204` или `404`. Допустимы `new`, `inProgress`, `completed`, `rejected`. |
+| GET | `/api/applications` | Admin, Manager | Список заявок, новые первыми. |
+| PATCH | `/api/applications/{id}/status` | Admin, Manager | `{status}` → `204` или `404`. Допустимы `new`, `inProgress`, `completed`, `rejected`. |
 | DELETE | `/api/applications/{id}` | Admin | Удалить заявку безвозвратно → `204` или `404`. |
 
 Закрытые методы требуют `Authorization: Bearer <accessToken>`. Токен подписан HS256; срок действия задаётся `Jwt__LifetimeHours` (8 часов по умолчанию).
@@ -31,5 +31,5 @@
 - GET /api/auth/session: bearer JWT required; returns { displayName, role }; active account and current role verified against database.
 - GET /api/applications/mine: bearer JWT required; only applications owned by JWT subject. Never matches ownership using submitted email.
 - POST /api/applications: remains anonymous; valid bearer JWT links the application to its subject.
-- Administrative endpoints require Admin; unauthenticated: 401, Client: 403.
+- Administrative endpoints require Admin except GET /api/applications and PATCH /api/applications/{id}/status, which also accept Manager. Unauthenticated: 401; insufficient role: 403.
 - In Production, /api/auth over HTTP returns 503; HTTPS must terminate at a trusted loopback proxy.

@@ -28,6 +28,10 @@ function getToday() {
 
 export default function RequestPage() {
   const [searchParams] = useSearchParams()
+  return <RequestForm searchParams={searchParams} />
+}
+
+export function RequestForm({ searchParams = new URLSearchParams(), embedded = false, onSubmitted }: { searchParams?: URLSearchParams; embedded?: boolean; onSubmitted?: () => void }) {
   const [form, setForm] = useState(() => getInitialForm(searchParams))
   const [guestCount, setGuestCount] = useState(String(initialForm.guestCount))
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -42,10 +46,10 @@ export default function RequestPage() {
 
   useEffect(() => {
     if (isSubmitted) {
-      window.scrollTo({ top: 0, behavior: 'auto' })
+      if (!embedded) window.scrollTo({ top: 0, behavior: 'auto' })
       successHeadingRef.current?.focus({ preventScroll: true })
     }
-  }, [isSubmitted])
+  }, [isSubmitted, embedded])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -59,14 +63,17 @@ export default function RequestPage() {
     if (application.eventDate < getToday()) { setError('Выберите сегодняшнюю или будущую дату.'); return }
     submittingRef.current = true
     setIsSubmitting(true)
-    try { await createApplication(application); setIsSubmitted(true) }
+    try { await createApplication(application); setIsSubmitted(true); onSubmitted?.() }
     catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось отправить заявку.') }
     finally { submittingRef.current = false; setIsSubmitting(false) }
   }
 
-  if (isSubmitted) return <section className="form-page d-flex align-items-center"><div className="container py-5"><div className="success-card mx-auto text-center"><div className="success-card__mark" aria-hidden="true">✓</div><span className="eyebrow">{useMocks ? 'Демонстрация отправки' : 'Заявка отправлена'}</span><h1 ref={successHeadingRef} tabIndex={-1}>Спасибо! Начало положено.</h1><p>{useMocks ? 'Это демо-режим: запрос не ушёл на сервер. Интерфейс успешной отправки работает.' : 'Мы получили ваши данные и скоро свяжемся, чтобы обсудить детали.'}</p><button className="btn btn-outline-dark rounded-pill px-4" type="button" onClick={() => { setForm(getInitialForm(searchParams)); setGuestCount(String(initialForm.guestCount)); setError(null); setIsSubmitted(false) }}>Отправить ещё одну</button></div></div></section>
+  if (isSubmitted) {
+    const success = <div className="success-card mx-auto text-center"><div className="success-card__mark" aria-hidden="true">✓</div><span className="eyebrow">{useMocks ? 'Демонстрация отправки' : 'Заявка отправлена'}</span><h1 ref={successHeadingRef} tabIndex={-1}>Спасибо! Начало положено.</h1><p>{useMocks ? 'Это демо-режим: запрос не ушёл на сервер. Интерфейс успешной отправки работает.' : 'Мы получили ваши данные и скоро свяжемся, чтобы обсудить детали.'}</p><button className="btn btn-outline-dark rounded-pill px-4" type="button" onClick={() => { setForm(getInitialForm(searchParams)); setGuestCount(String(initialForm.guestCount)); setError(null); setIsSubmitted(false) }}>Отправить ещё одну</button></div>
+    return embedded ? success : <section className="form-page d-flex align-items-center"><div className="container py-5">{success}</div></section>
+  }
 
-  return <section className="form-page"><div className="container py-5"><div className="row g-5 py-lg-5"><div className="col-lg-5"><span className="eyebrow">Давайте знакомиться</span><h1 className="display-title mt-3">Расскажите о своей идее</h1><p className="form-lead">Заполните короткую форму. Мы уточним детали, предложим творческий формат и подготовим ориентировочный расчёт.</p><div className="contact-block mt-5"><span>Можно связаться напрямую</span><a href="tel:+79990000000">+7 999 000-00-00</a><a href="mailto:hello@dateandtime.ru">hello@dateandtime.ru</a></div></div><div className="col-lg-6 ms-lg-auto"><form className="request-form" onSubmit={handleSubmit} aria-busy={isSubmitting}><fieldset disabled={isSubmitting}><legend className="visually-hidden">Данные для заявки</legend><div className="row g-4">
+  const fields = <form className="request-form" onSubmit={handleSubmit} aria-busy={isSubmitting}><fieldset disabled={isSubmitting}><legend className="visually-hidden">Данные для заявки</legend><div className="row g-4">
     <div className="col-12"><label className="form-label" htmlFor="clientName">Как к вам обращаться *</label><input className="form-control" id="clientName" name="clientName" value={form.clientName} onChange={(e) => updateField('clientName', e.target.value)} required minLength={2} maxLength={100} autoComplete="name" placeholder="Анна" /></div>
     <div className="col-md-6"><label className="form-label" htmlFor="phone">Телефон *</label><input className="form-control" id="phone" name="phone" type="tel" value={form.phone} onChange={(e) => updateField('phone', e.target.value)} required minLength={10} maxLength={30} pattern="\+?[0-9\(\) \-]+" title="Укажите от 10 до 15 цифр. Можно использовать + в начале, пробелы, скобки и дефисы." autoComplete="tel" placeholder="+7 999 000-00-00" /></div>
     <div className="col-md-6"><label className="form-label" htmlFor="email">Email *</label><input className="form-control" id="email" name="email" type="email" value={form.email} onChange={(e) => updateField('email', e.target.value)} required maxLength={254} autoComplete="email" placeholder="name@example.com" /></div>
@@ -78,5 +85,7 @@ export default function RequestPage() {
     {error && <div className="col-12"><div className="alert alert-danger mb-0" role="alert">{error}</div></div>}
     <div className="col-12"><PrivacyConsent /></div>
     <div className="col-12"><button className="btn btn-dark btn-lg rounded-pill w-100" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Отправляем…' : 'Отправить заявку'}</button></div>
-  </div></fieldset></form></div></div></div></section>
+  </div></fieldset></form>
+
+  return embedded ? fields : <section className="form-page"><div className="container py-5"><div className="row g-5 py-lg-5"><div className="col-lg-5"><span className="eyebrow">Давайте знакомиться</span><h1 className="display-title mt-3">Расскажите о своей идее</h1><p className="form-lead">Заполните короткую форму. Мы уточним детали, предложим творческий формат и подготовим ориентировочный расчёт.</p><div className="contact-block mt-5"><span>Можно связаться напрямую</span><a href="tel:+79990000000">+7 999 000-00-00</a><a href="mailto:hello@dateandtime.ru">hello@dateandtime.ru</a></div></div><div className="col-lg-6 ms-lg-auto">{fields}</div></div></div></section>
 }

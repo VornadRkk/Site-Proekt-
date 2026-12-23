@@ -46,7 +46,7 @@ test('registration validates password and consent, rejects duplicate email and p
   await passwordField.fill('Incorrect-long-password-123')
   await consent.check()
   expect(await submitAndWait('/api/auth/login', 'Войти')).toBe(401)
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveText('Неверный логин или пароль.')
   await passwordField.fill(password)
   expect(await submitAndWait('/api/auth/login', 'Войти')).toBe(200)
   await expect(page.getByRole('heading', { name: 'Мои заявки' })).toBeVisible()

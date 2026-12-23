@@ -65,7 +65,7 @@ export default function AdminPage({ user }: { user: Session }) {
 
   return <section className="section-padding"><div className="container">
     <div className="d-flex justify-content-between align-items-center mb-4">
-      <div><span className="eyebrow">{user.displayName} · {isAdmin ? 'Администратор' : 'Менеджер'}</span><h1 className="display-title mt-2">{isAdmin ? 'Администрирование' : 'Кабинет менеджера'}</h1></div>
+      <div><span className="eyebrow">{user.displayName}</span><h1 className="display-title mt-2">{isAdmin ? 'Администрирование' : 'Кабинет менеджера'}</h1></div>
     </div>
     {message && <div role="alert" className="alert alert-warning">{message}</div>}
     {isAdmin && <>

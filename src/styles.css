@@ -190,6 +190,20 @@ body { padding-bottom: var(--cookie-notice-space, 0px); }
 .privacy-page ul, .privacy-page ol { padding: 0; list-style-position: inside; }
 .privacy-page h3 { font-size: 1.1rem; margin-block: 1.5rem .75rem; }
 .account-placeholder { min-height: 4rem; max-width: 520px; background: var(--line); opacity: .35; border-radius: .25rem; }
+.account-auth-form { max-width: 520px; }
+.account-auth-form > label { margin-top: .75rem; }
+.account-auth-error { margin: .85rem 0 0; color: #a13737; text-align: center; }
+.account-name { font-size: 1.15rem; overflow-wrap: anywhere; }
+.account-applications { padding: clamp(1.25rem, 3vw, 2rem); background: rgba(255, 255, 255, .72); border: 1px solid var(--line); }
+.account-application-item { padding: .85rem 0; background: transparent; }
+.account-new-request { display: flex; align-items: center; justify-content: center; gap: .65rem; width: 100%; padding: 1rem; border: 1px dashed #9a9d97; background: transparent; color: var(--ink); font-weight: 600; }
+.account-new-request:hover { background: rgba(29, 36, 34, .05); border-color: var(--ink); }
+.account-new-request span { font-size: 1.5rem; line-height: 1; }
+.account-request-dialog { position: fixed; width: min(680px, calc(100% - 2rem)); max-height: 90dvh; padding: 0; border: 1px solid var(--line); background: #f7f4ef; color: var(--ink); overflow: auto; }
+.account-request-dialog::backdrop { background: rgba(23, 29, 27, .65); }
+.account-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); }
+.account-dialog-header h2 { margin: 0; }
+.account-request-dialog .request-form { box-shadow: none; border: 0; }
 .privacy-page__date { color: var(--muted); font-size: .9rem; }
 .privacy-page section { margin-top: 2.5rem; scroll-margin-top: 7rem; }
 .privacy-page h2 { margin-bottom: 1rem; font-size: clamp(1.3rem, 3vw, 1.8rem); }
